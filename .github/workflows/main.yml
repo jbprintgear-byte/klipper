@@ -1,0 +1,16 @@
+name: Build RP2040
+on: [workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y gcc-arm-none-eabi binutils-arm-none-eabi libnewlib-arm-none-eabi python3
+      - run: |
+          printf "CONFIG_LOW_LEVEL_OPTIONS=y\nCONFIG_MACH_RP2040=y\nCONFIG_RP2040_SELECT=y\nCONFIG_RP2040_FLASH_W25Q080=y\nCONFIG_RP2040_USB=y\n" > .config
+          make olddefconfig
+          make
+      - uses: actions/upload-artifact@v4
+        with:
+          name: klipper-rp2040
+          path: out/klipper.uf2
