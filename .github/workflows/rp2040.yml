@@ -6,19 +6,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: sudo apt-get update && sudo apt-get install -y gcc-arm-none-eabi binutils-arm-none-eabi libnewlib-arm-none-eabi libusb-1.0-0-dev pkg-config python3
-      - run: |
-          cat << 'EOF' > .config
-          CONFIG_LOW_LEVEL_OPTIONS=y
-          # CONFIG_MACH_AVR is not set
-          CONFIG_MACH_RP2040=y
-          CONFIG_BOARD_DIRECTORY="rp2040"
-          CONFIG_MCU="rp2040"
-          CONFIG_RP2040_SELECT=y
-          CONFIG_RP2040_FLASH_W25Q080=y
-          CONFIG_RP2040_USB=y
-          EOF
-          make olddefconfig
-          make
+      - run: printf 'CONFIG_LOW_LEVEL_OPTIONS=y\nCONFIG_MACH_RP2040=y\nCONFIG_RP2040_SELECT=y\nCONFIG_RP2040_FLASH_W25Q080=y\nCONFIG_RP2040_USB=y\n' > .config && make olddefconfig && make
       - uses: actions/upload-artifact@v4
         with:
           name: klipper-rp2040
